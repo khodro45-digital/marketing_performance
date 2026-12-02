@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+
+<title>مدل CPA بله | محاسبه بر اساس اعداد واقعی</title>
+<style>
+:root{--ink:#172a38;--muted:#607688;--line:#dce7e9;--green:#087968;--good:#e7f7f1;--bg:#f4f7f9;--blue:#226b91;--warn:#a86109;--warnbg:#fff5e8;--bad:#a93534;--badbg:#fff0ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.85 Tahoma,'Segoe UI',Arial,sans-serif}
+main{max-width:1160px;margin:0 auto;padding:29px 18px 55px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:24px;line-height:1.55;margin:0;font-weight:800}h2{font-size:18px;margin:0 0 12px}h3{font-size:14px;margin:0 0 12px}
+p{margin:5px 0 13px}.muted{color:var(--muted)}.mini{font-size:11px}.small{font-size:12px}.pill{border:1px solid #bdddd4;color:var(--green);background:var(--good);padding:5px 11px;border-radius:20px;white-space:nowrap;font-size:12px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 21px;margin-bottom:18px;box-shadow:0 2px 8px #172a3806}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:center}
+.month{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fact{background:#f7fafb;border:1px solid #e8eff2;border-radius:12px;padding:13px 15px}.fact span{display:block;color:var(--muted);font-size:12px}.fact b{font-size:20px;display:block;margin-top:3px;white-space:nowrap}
+.fig{font-size:32px;font-weight:800;line-height:1.4;direction:ltr;display:inline-block}small{font-size:11px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.tag{font-size:11px;background:#eef3f6;color:#415c6e;padding:3px 9px;border-radius:12px}
+.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{border-bottom:1px solid #e9f0f3;text-align:right;padding:8px 0}.table td:last-child{text-align:left;direction:ltr;font-weight:700;white-space:nowrap}.table tr:last-child td{border-bottom:0}.table th{font-weight:500;color:var(--muted)}
+.group{border-top:1px solid var(--line);padding-top:15px;margin-top:15px}.inputhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.inputhead label{font-weight:700}.inputhead strong{font-size:23px;direction:ltr}
+input[type=range]{width:100%;accent-color:var(--green);height:22px;margin-top:7px;cursor:pointer}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+input[type=number]{background:#fff;border:1px solid #ccdcdf;color:var(--ink);padding:7px 10px;border-radius:9px;font:inherit;width:164px;direction:ltr;text-align:left;height:42px}
+button{border:1px solid #cee0df;border-radius:9px;color:var(--green);background:#fff;cursor:pointer;padding:7px 12px;font:inherit;font-size:12px}button:hover{background:#eff8f5}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 8px}.kpi{padding:10px 12px;border:1px solid #e4ecee;border-radius:11px;background:#f8fafb}.kpi.highlight{background:var(--good);border-color:#cfe9de}.kpi span{display:block;font-size:11px;color:var(--muted)}.kpi b{display:block;direction:ltr;text-align:right;font-size:19px;line-height:1.5}.kpi small{display:block;color:var(--muted);text-align:right}
+.status{font-size:12px;font-weight:bold;border-radius:7px;padding:7px 10px;display:block;margin-top:13px}.status.ok{background:var(--good);color:var(--green)}.status.bad{background:var(--badbg);color:var(--bad)}
+.barspace{padding:9px 0}.bartitle{display:flex;justify-content:space-between;font-size:12px;gap:10px}.bartitle b{direction:ltr}.track{height:8px;background:#edf2f2;border-radius:20px;overflow:hidden;margin:6px 0 5px}.bar{height:100%;border-radius:20px;background:var(--green);width:0;transition:width .2s}.bar.base{background:#91a5b2}
+.notice{background:#f7fafb;border:1px solid #e5eeef;padding:13px 15px;border-radius:10px;font-size:12px;color:#4a6474;margin-top:15px}
+.notice.warning{background:var(--warnbg);border-color:#f5e1c4;color:#80520d}
+a{color:var(--blue)}.sources{display:flex;gap:16px;flex-wrap:wrap}.sources a{font-size:12px;text-decoration:none}.sources a:hover{text-decoration:underline}
+footer{color:var(--muted);font-size:11px;margin-top:20px}
+@media(max-width:850px){.hero,.grid{grid-template-columns:1fr}}
+@media(max-width:500px){main{padding:16px 10px}.month,.kpis{grid-template-columns:1fr}.panel{padding:15px}h1{font-size:20px}.fig{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+ <div><h1>شبیه‌ساز CPA بله بر اساس داده‌های واقعی</h1><p class="muted small">بله پین و بله ادز · داده از API محافظت‌شده یا فایل خصوصی · تصمیم‌گیری بر مبنای کوهورت دارای تأخیر</p></div>
+ <span class="pill" id="feedState">داده خصوصی · منتظر ورود</span>
+</div>
+<section class="panel" id="loadPanel"><h2>بارگذاری امن داده عملکرد</h2>
+<p class="small muted">در محیط عملیاتی، داده‌ها از مسیر محافظت‌شده <code>/api/bale-cpa/summary</code> دریافت می‌شوند. برای تست آفلاین، فایل JSON خصوصی را فقط در مرورگر خودت انتخاب کن؛ اطلاعات از این صفحه آپلود یا ارسال نمی‌شود.</p>
+<div class="row"><input style="width:min(440px,100%);height:auto" type="file" id="privateJson" accept=".json,application/json"/><button type="button" id="retryFeed">بارگذاری مجدد از سرویس امن</button></div>
+<div class="notice" id="feedMessage" role="status">برای نمایش اعداد نیاز به احراز هویت یا انتخاب JSON خصوصی است.</div>
+</section>
+<section class="panel hero">
+ <div>
+  <div class="small muted">مرجع اقتصادی ماهانه شرکت · بر اساس داده بارگذاری‌شده</div>
+  <h2 style="margin-bottom:4px">Max CAC دوره مرجع</h2>
+  <div><strong class="fig" id="maxCacDisplay">—</strong> <span class="small">تومان / Buy</span></div>
+  <p class="muted small">از جمع واقعی Revenue و Buy دوره مرجع و سیاست محاسبه Max CAC تعریف‌شده در داده‌های خصوصی محاسبه شده است. این پارامتر حد تصمیم‌گیری است، نه مقدار فرضی یا میانگین هفتگی.</p>
+ </div>
+ <div class="month">
+  <div class="fact"><span>Revenue دوره مرجع · تومان</span><b id="monthRevenue">—</b></div>
+  <div class="fact"><span>Buy دوره مرجع</span><b id="monthBuy">—</b></div>
+  <div class="fact"><span>Revenue per Buy</span><b id="monthRpb">—</b></div>
+  <div class="fact"><span>سقف CAC / RPB</span><b id="policyShare">—</b></div>
+ </div>
+</section>
+<section class="panel"><h2>تفاوت CPA قراردادی و هزینه واقعی جذب</h2>
+<p class="small muted">این داشبورد با سه عدد مجزا کار می‌کند: <b>CPA قراردادی به‌ازای اکشن قابل‌پرداخت</b>، <b>Cost per OTP Verified</b> (هزینه ثبت‌شده تقسیم بر تمام OTPهای تأییدشده) و <b>CPE</b> (هزینه تقسیم بر Entrance). قرار نیست همه OTPها را اکشن قابل‌پرداخت فرض کنیم.</p>
+<div class="notice warning">تعداد اکشن قابل‌پرداخت در این مدل از Cost ÷ CPA قراردادی <b>استنباط</b> می‌شود؛ جایگزین فاکتور نیست. خریدها نیز تا تأیید SQL گزارش Metabase، کوهورت قطعی نیستند. اطلاعات مالی فقط از منبع خصوصی دریافت می‌شوند.</div>
+</section>
+<div class="grid">
+ <section class="panel" id="panel-pin">
+  <div class="heading"><h2>بله پین</h2><span class="tag">Bale-pin</span></div>
+  <table class="table"><tbody>
+   <tr><th>هزینه واقعی ثبت‌شده</th><td id="cost-pin">—</td></tr>
+   <tr><th>OTP Verified</th><td id="qr-pin">—</td></tr>
+   <tr><th>Entrance / Buy</th><td id="funnel-pin">—</td></tr>
+   <tr><th>اکشن قابل‌پرداخت (استنباطی)</th><td id="actions-pin">—</td></tr>
+   <tr><th>CPA قراردادی هر اکشن</th><td id="contract-pin">—</td></tr>
+   <tr><th>هزینه واقعی هر OTP Verified</th><td id="otpCost-pin">—</td></tr>
+   <tr><th>CPE واقعی</th><td id="realCpe-pin">—</td></tr>
+   <tr><th>CAC واقعی</th><td id="realCac-pin">—</td></tr>
+  </tbody></table>
+  <div class="group">
+   <div class="inputhead"><label for="slider-pin">CPA پیشنهادی جدید (تومان / اکشن)</label><strong id="priceDisplay-pin">—</strong></div>
+   <input type="range" id="slider-pin" min="100000" max="1200000" value="100000" step="5000"/>
+   <div class="row"><input type="number" id="num-pin" min="0" max="10000000" step="1000" value="100000" aria-label="CPA پیشنهادی بله پین"/><button type="button" data-reset="pin">بازگشت به CPA واقعی قرارداد</button></div>
+  </div>
+  <div class="kpis">
+   <div class="kpi"><span>CPE برآوردی با CPA جدید</span><b id="newCpe-pin">—</b><small>تومان / Entrance</small></div>
+   <div class="kpi"><span>CAC برآوردی با CPA جدید</span><b id="newCac-pin">—</b><small>تومان / Buy</small></div>
+   <div class="kpi"><span>تغییر CPE نسبت به واقعی</span><b id="cpeChange-pin">—</b><small>درصد</small></div>
+   <div class="kpi"><span>تغییر بودجه موردنیاز</span><b id="spendChange-pin">—</b><small>تومان</small></div>
+   <div class="kpi highlight"><span>Max CPA از محدودیت CAC واقعی</span><b id="maxCpa-pin">—</b><small>تومان / اکشن</small></div>
+   <div class="kpi highlight"><span>فاصله CPA پیشنهادی تا سقف</span><b id="headroom-pin">—</b><small>تومان / اکشن</small></div>
+  </div>
+  <div class="barspace"><div class="bartitle"><span>CPE واقعی / برآوردی</span><b id="cpeCompare-pin">—</b></div><div class="track"><div class="bar base" id="baselineBar-pin"></div></div><div class="track"><div class="bar" id="estimateBar-pin"></div></div></div>
+  <span class="status" id="state-pin">—</span>
+ </section>
+ <section class="panel" id="panel-ads">
+  <div class="heading"><h2>بله ادز</h2><span class="tag">bale-ads</span></div>
+  <table class="table"><tbody>
+   <tr><th>هزینه واقعی ثبت‌شده</th><td id="cost-ads">—</td></tr>
+   <tr><th>OTP Verified</th><td id="qr-ads">—</td></tr>
+   <tr><th>Entrance / Buy</th><td id="funnel-ads">—</td></tr>
+   <tr><th>اکشن قابل‌پرداخت (استنباطی)</th><td id="actions-ads">—</td></tr>
+   <tr><th>CPA قراردادی هر اکشن</th><td id="contract-ads">—</td></tr>
+   <tr><th>هزینه واقعی هر OTP Verified</th><td id="otpCost-ads">—</td></tr>
+   <tr><th>CPE واقعی</th><td id="realCpe-ads">—</td></tr>
+   <tr><th>CAC واقعی</th><td id="realCac-ads">—</td></tr>
+  </tbody></table>
+  <div class="group">
+   <div class="inputhead"><label for="slider-ads">CPA پیشنهادی جدید (تومان / اکشن)</label><strong id="priceDisplay-ads">—</strong></div>
+   <input type="range" id="slider-ads" min="100000" max="1200000" value="100000" step="5000"/>
+   <div class="row"><input type="number" id="num-ads" min="0" max="10000000" step="1000" value="100000" aria-label="CPA پیشنهادی بله ادز"/><button type="button" data-reset="ads">بازگشت به CPA واقعی قرارداد</button></div>
+  </div>
+  <div class="kpis">
+   <div class="kpi"><span>CPE برآوردی با CPA جدید</span><b id="newCpe-ads">—</b><small>تومان / Entrance</small></div>
+   <div class="kpi"><span>CAC برآوردی با CPA جدید</span><b id="newCac-ads">—</b><small>تومان / Buy</small></div>
+   <div class="kpi"><span>تغییر CPE نسبت به واقعی</span><b id="cpeChange-ads">—</b><small>درصد</small></div>
+   <div class="kpi"><span>تغییر بودجه موردنیاز</span><b id="spendChange-ads">—</b><small>تومان</small></div>
+   <div class="kpi highlight"><span>Max CPA از محدودیت CAC واقعی</span><b id="maxCpa-ads">—</b><small>تومان / اکشن</small></div>
+   <div class="kpi highlight"><span>فاصله CPA پیشنهادی تا سقف</span><b id="headroom-ads">—</b><small>تومان / اکشن</small></div>
+  </div>
+  <div class="barspace"><div class="bartitle"><span>CPE واقعی / برآوردی</span><b id="cpeCompare-ads">—</b></div><div class="track"><div class="bar base" id="baselineBar-ads"></div></div><div class="track"><div class="bar" id="estimateBar-ads"></div></div></div>
+  <span class="status" id="state-ads">—</span>
+ </section>
+</div>
+<section class="panel"><h2>منطق برآورد؛ بدون تلورانس یا حاشیه امن ساختگی</h2>
+<p class="small">از داده واقعی شروع می‌کنیم. برای هر CPA پیشنهادی، تغییر در هزینه کل با تعداد اکشن‌های قابل‌پرداخت استنباطی محاسبه می‌شود، سپس با Entrance و Buy ثبت‌شده، CPE و CAC سناریو به‌دست می‌آیند. <b>Max CPA صرفاً بر اساس محدودیت CAC ماهانه</b> محاسبه می‌شود؛ افزایش CPE به‌صورت اثر جانبی گزارش می‌شود و حد درصدی دلخواه روی آن اعمال نشده است.</p>
+<div class="notice">فرمول‌ها: «اکشن قابل‌پرداخت تخمینی = هزینه ثبت‌شده ÷ CPA قراردادی»؛ «هزینه سناریو = هزینه ثبت‌شده + (CPA پیشنهادی − CPA قراردادی) × اکشن قابل‌پرداخت»؛ «CPE = هزینه سناریو ÷ Entrance»؛ «CAC = هزینه سناریو ÷ Buy»؛ «Max CPA = CPA قراردادی + (Max CAC دوره مرجع × Buy − هزینه فعلی) ÷ اکشن قابل‌پرداخت». این روابط نرخ تبدیل و حجم اکشن‌ها را ثابت فرض می‌کنند و تضمین عملکرد آینده نیستند.</div>
+<div class="notice warning">برای تصمیم قطعی، دو اعتبارسنجی لازم است: ۱) تعداد واقعی اکشن‌های قابل‌صورتحساب به تفکیک کمپین؛ ۲) نسبت‌دادن Buy به کوهورت OTP همان کمپین و لحاظ‌کردن تأخیر معمول ۵–۷ روزه. منبع تصمیم از داده‌هایی استفاده می‌کند که حداقل هفت روز فرصت تبدیل داشته‌اند؛ تا تأیید منطق SQL این فیلتر یک بافر زمانی است، نه کوهورت واقعی.</div>
+<div class="notice">منبع داده و قراردادها فقط در محیط خصوصی سازمان قابل مشاهده‌اند.</div>
+</section>
+<footer>این صفحه فاقد اطلاعات مالی ثابت است. نمایش داده فقط با ورود مجاز یا بارگذاری فایل خصوصی انجام می‌شود. هیچ داده‌ای به GitHub ارسال نمی‌شود.</footer>
+</main>
+<script>
+'use strict';
+let HIST=null, maxCAC=NaN;
+const values={pin:0,ads:0};
+let listenersBound=false;
+const $=id=>document.getElementById(id);
+const fa=n=>Number.isFinite(n)?Math.round(n).toLocaleString('fa-IR'):'—';
+const signed=n=>(n<0?'−':n>0?'+':'')+fa(Math.abs(n));
+const percent=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('fa-IR',{maximumFractionDigits:2})+'٪';
+const positive=(v)=>typeof v==='number' && Number.isFinite(v) && v>=0;
+function validate(d){
+ if(d.version!==1 || !positive(d.contract_cpa_toman) || d.contract_cpa_toman===0)throw Error('نسخه یا CPA قراردادی نامعتبر است.');
+ if(!d.month||!positive(d.month.revenue)||!positive(d.month.buy)||d.month.buy===0||!(d.month.policy_share>0 && d.month.policy_share<=1)) throw Error('داده مرجع ماهانه کامل نیست.');
+ for(const c of ['pin','ads'])for(const stage of ['raw','decision']){
+  const h=d.channels?.[c]?.[stage];if(!h||!['cost','otp','entrance','buy'].every(k=>positive(h[k])))throw Error('داده کمپین '+c+' ناقص است.');
+ }
+}
+function estimate(w,price){
+ const h=HIST.channels[w],contract=HIST.contractCPA;
+ const inferredPaid=h.cost/contract;
+ const forecastCost=h.cost+(price-contract)*inferredPaid;
+ const cpe=h.entrance?h.cost/h.entrance:NaN;
+ const forecastCpe=h.entrance?forecastCost/h.entrance:NaN;
+ const cac=h.buy?h.cost/h.buy:NaN;
+ const forecastCac=h.buy?forecastCost/h.buy:NaN;
+ const maxPrice=inferredPaid>0 && h.buy>0 ? contract+(maxCAC*h.buy-h.cost)/inferredPaid:NaN;
+ return {inferredPaid,cpe,cac,forecastCost,forecastCpe,forecastCac,maxPrice,cpeChangePct:cpe>0?(forecastCpe/cpe-1)*100:NaN,spendChange:forecastCost-h.cost,headroom:maxPrice-price};
+}
+function render(w,syncNumber=true){
+ const h=HIST.channels[w],price=values[w],x=estimate(w,price);
+ $('priceDisplay-'+w).textContent=fa(price);
+ $('slider-'+w).value=Math.min(Number($('slider-'+w).max),Math.max(Number($('slider-'+w).min),price));
+ if(syncNumber)$('num-'+w).value=price;
+ $('newCpe-'+w).textContent=fa(x.forecastCpe);
+ $('newCac-'+w).textContent=fa(x.forecastCac);
+ $('cpeChange-'+w).textContent=Number.isFinite(x.cpeChangePct)?percent(x.cpeChangePct):'—';
+ $('spendChange-'+w).textContent=signed(x.spendChange);
+ $('maxCpa-'+w).textContent=fa(x.maxPrice);
+ $('headroom-'+w).textContent=fa(x.headroom);
+ $('cpeCompare-'+w).textContent=fa(x.cpe)+' / '+fa(x.forecastCpe);
+ const maximum=Math.max(x.cpe||0,x.forecastCpe||0,1)*1.03;
+ $('baselineBar-'+w).style.width=(Number.isFinite(x.cpe)?x.cpe/maximum*100:0)+'%';
+ $('estimateBar-'+w).style.width=(Number.isFinite(x.forecastCpe)?x.forecastCpe/maximum*100:0)+'%';
+ const state=$('state-'+w),good=Number.isFinite(x.maxPrice) && price<=x.maxPrice;
+ state.className='status '+(good?'ok':'bad');
+ state.textContent=!Number.isFinite(x.maxPrice)?'برای برآورد سقف، Buy و اکشن قابل‌پرداخت کافی نیست.':good?'CAC سناریو با فرض ثابت‌بودن Buy زیر Max CAC دوره مرجع است.':'CAC سناریو از Max CAC دوره مرجع فراتر می‌رود.';
+}
+function loadSnapshot(data,origin){
+ validate(data);HIST={contractCPA:data.contract_cpa_toman,channels:{pin:data.channels.pin.decision,ads:data.channels.ads.decision},month:data.month};
+ maxCAC=HIST.month.revenue/HIST.month.buy*HIST.month.policy_share;
+ $('maxCacDisplay').textContent=fa(maxCAC);
+ $('monthRevenue').textContent=fa(HIST.month.revenue);
+ $('monthBuy').textContent=fa(HIST.month.buy);
+ $('monthRpb').textContent=fa(HIST.month.revenue/HIST.month.buy);
+ $('policyShare').textContent=percent(HIST.month.policy_share*100).replace('+','');
+ ['pin','ads'].forEach(w=>{
+  const h=HIST.channels[w],actual=estimate(w,HIST.contractCPA);
+  $('cost-'+w).textContent=fa(h.cost)+' تومان';$('qr-'+w).textContent=fa(h.otp);
+  $('funnel-'+w).textContent=fa(h.entrance)+' / '+fa(h.buy);
+  $('actions-'+w).textContent=fa(actual.inferredPaid);
+  $('contract-'+w).textContent=fa(HIST.contractCPA)+' تومان';
+  $('otpCost-'+w).textContent=fa(h.otp?h.cost/h.otp:NaN)+' تومان';
+  $('realCpe-'+w).textContent=fa(actual.cpe)+' تومان';$('realCac-'+w).textContent=fa(actual.cac)+' تومان';
+  values[w]=HIST.contractCPA;
+  if(!listenersBound){
+   $('slider-'+w).addEventListener('input',e=>{values[w]=Number(e.target.value);render(w)});
+   $('num-'+w).addEventListener('input',e=>{const v=Number(e.target.value);if(Number.isFinite(v)&&v>=0){values[w]=v;render(w,false)}});
+   document.querySelector('[data-reset="'+w+'"]').addEventListener('click',()=>{values[w]=HIST.contractCPA;render(w)});
+  }
+  render(w);
+ });
+ listenersBound=true;
+ $('feedState').textContent='داده خصوصی · '+(data.generated_at_utc||'زمان نامشخص');
+ $('feedMessage').textContent='داده از '+origin+' بارگذاری شد. بازه تصمیم تا '+(data.decision_end||'نامشخص')+'؛ این بافر ۷ روزه جایگزین انتساب کوهورت نیست. اکشن قابل‌پرداخت استنباطی است.';
+}
+async function tryFetch(){
+ $('feedMessage').textContent='در حال درخواست داده محافظت‌شده...';
+ try{
+  const response=await fetch('/api/bale-cpa/summary',{cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  loadSnapshot(await response.json(),'سرویس داخلی');
+ }catch(err){$('feedMessage').textContent='داده سرور فعلاً قابل دریافت نیست ('+err.message+'). می‌توانی JSON خصوصی را به‌صورت محلی انتخاب کنی.';}
+}
+$('privateJson').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{loadSnapshot(JSON.parse(await file.text()),'فایل محلی')}catch(err){$('feedMessage').textContent='خطا در فایل: '+err.message;}
+});
+$('retryFeed').addEventListener('click',tryFetch);
+tryFetch();
+</script>
+</body>
+</html>
